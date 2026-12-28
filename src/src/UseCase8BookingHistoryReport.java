@@ -1,60 +1,123 @@
+
 import java.util.*;
 
-class Reservation {
-    String reservationId;
-    String guestName;
-    String roomType;
+class ReservationUC8 {
+    private final String reservationId;
+    private final String guestName;
+    private final String roomType;
 
-    Reservation(String reservationId, String guestName, String roomType) {
+    public ReservationUC8(String reservationId, String guestName,
+                          String roomType) {
+
+        if (reservationId == null || reservationId.isBlank()) {
+            throw new IllegalArgumentException("Reservation ID cannot be empty.");
+        }
+
+        if (guestName == null || guestName.isBlank()) {
+            throw new IllegalArgumentException("Guest name cannot be empty.");
+        }
+
+        if (roomType == null || roomType.isBlank()) {
+            throw new IllegalArgumentException("Room type cannot be empty.");
+        }
+
         this.reservationId = reservationId;
         this.guestName = guestName;
         this.roomType = roomType;
     }
-}
 
-class BookingHistory {
-    private List<Reservation> history = new ArrayList<>();
-
-    public void addReservation(Reservation r) {
-        history.add(r);
+    public String getReservationId() {
+        return reservationId;
     }
 
-    public List<Reservation> getHistory() {
-        return history;
+    public String getGuestName() {
+        return guestName;
+    }
+
+    public String getRoomType() {
+        return roomType;
     }
 }
 
-class BookingReportService {
+class BookingHistoryUC8 {
 
-    public void displayAllBookings(List<Reservation> list) {
+    private final List<ReservationUC8> history = new ArrayList<>();
 
-        System.out.println("Booking History:");
+    public void addReservation(ReservationUC8 reservation) {
 
-        for (Reservation r : list) {
+        if (reservation == null) {
+            throw new IllegalArgumentException("Reservation cannot be null.");
+        }
+
+        for (ReservationUC8 existing : history) {
+            if (existing.getReservationId()
+                    .equals(reservation.getReservationId())) {
+                throw new IllegalArgumentException(
+                        "Duplicate reservation ID: "
+                                + reservation.getReservationId());
+            }
+        }
+
+        history.add(reservation);
+    }
+
+    public List<ReservationUC8> getHistory() {
+        return Collections.unmodifiableList(new ArrayList<>(history));
+    }
+
+    public int getTotalBookings() {
+        return history.size();
+    }
+}
+
+class BookingReportServiceUC8 {
+
+    public void displayAllBookings(List<ReservationUC8> list) {
+
+        System.out.println("\n=== Booking History ===");
+
+        if (list.isEmpty()) {
+            System.out.println("No booking records found.");
+            return;
+        }
+
+        for (ReservationUC8 reservation : list) {
             System.out.println(
-                    "Reservation ID: " + r.reservationId +
-                            ", Guest: " + r.guestName +
-                            ", Room Type: " + r.roomType
+                    "Reservation ID: " + reservation.getReservationId()
+                    + ", Guest: " + reservation.getGuestName()
+                    + ", Room Type: " + reservation.getRoomType()
             );
         }
     }
 
-    public void generateSummary(List<Reservation> list) {
+    public void generateSummary(List<ReservationUC8> list) {
 
-        Map<String, Integer> roomTypeCount = new HashMap<>();
+        Map<String, Integer> roomTypeCount = new LinkedHashMap<>();
 
-        for (Reservation r : list) {
+        for (ReservationUC8 reservation : list) {
+            String roomType = reservation.getRoomType();
+
             roomTypeCount.put(
-                    r.roomType,
-                    roomTypeCount.getOrDefault(r.roomType, 0) + 1
+                    roomType,
+                    roomTypeCount.getOrDefault(roomType, 0) + 1
             );
         }
 
-        System.out.println("\nBooking Summary Report:");
+        System.out.println("\n=== Booking Summary Report ===");
 
-        for (String type : roomTypeCount.keySet()) {
-            System.out.println(type + " Rooms Booked: " + roomTypeCount.get(type));
+        if (list.isEmpty()) {
+            System.out.println("No bookings available for summary.");
+            return;
         }
+
+        for (Map.Entry<String, Integer> entry : roomTypeCount.entrySet()) {
+            System.out.println(
+                    entry.getKey() + " Rooms Booked: " + entry.getValue()
+            );
+        }
+
+        System.out.println("Total Bookings: " + list.size());
+        System.out.println("==============================");
     }
 }
 
@@ -62,17 +125,26 @@ public class UseCase8BookingHistoryReport {
 
     public static void main(String[] args) {
 
-        BookingHistory history = new BookingHistory();
+        System.out.println("=== Book My Stay App v8.1 ===");
 
-        history.addReservation(new Reservation("RES101", "Arun", "Standard"));
-        history.addReservation(new Reservation("RES102", "Priya", "Deluxe"));
-        history.addReservation(new Reservation("RES103", "Rahul", "Suite"));
-        history.addReservation(new Reservation("RES104", "Meena", "Standard"));
+        BookingHistoryUC8 history = new BookingHistoryUC8();
 
-        BookingReportService reportService = new BookingReportService();
+        history.addReservation(
+                new ReservationUC8("RES101", "Arun", "Standard"));
+
+        history.addReservation(
+                new ReservationUC8("RES102", "Priya", "Deluxe"));
+
+        history.addReservation(
+                new ReservationUC8("RES103", "Rahul", "Suite"));
+
+        history.addReservation(
+                new ReservationUC8("RES104", "Meena", "Standard"));
+
+        BookingReportServiceUC8 reportService =
+                new BookingReportServiceUC8();
 
         reportService.displayAllBookings(history.getHistory());
-
         reportService.generateSummary(history.getHistory());
     }
 }
