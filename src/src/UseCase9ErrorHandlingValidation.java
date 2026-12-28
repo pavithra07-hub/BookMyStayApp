@@ -1,37 +1,63 @@
+
 import java.util.*;
 
-class InvalidBookingException extends Exception {
-    public InvalidBookingException(String message) {
+class InvalidBookingExceptionUC9 extends Exception {
+    public InvalidBookingExceptionUC9(String message) {
         super(message);
     }
 }
 
-class BookingValidator {
+class BookingValidatorUC9 {
 
-    private static Map<String, Integer> inventory = new HashMap<>();
+    private final Map<String, Integer> inventory = new LinkedHashMap<>();
 
-    static {
+    public BookingValidatorUC9() {
         inventory.put("Standard", 2);
         inventory.put("Deluxe", 1);
         inventory.put("Suite", 1);
     }
 
-    public static void validateAndBook(String guestName, String roomType) throws InvalidBookingException {
+    public void validateAndBook(String guestName, String roomType)
+            throws InvalidBookingExceptionUC9 {
+
+        if (guestName == null || guestName.isBlank()) {
+            throw new InvalidBookingExceptionUC9(
+                    "Guest name cannot be empty.");
+        }
+
+        if (roomType == null || roomType.isBlank()) {
+            throw new InvalidBookingExceptionUC9(
+                    "Room type cannot be empty.");
+        }
 
         if (!inventory.containsKey(roomType)) {
-            throw new InvalidBookingException("Invalid Room Type: " + roomType);
+            throw new InvalidBookingExceptionUC9(
+                    "Invalid Room Type: " + roomType);
         }
 
         int available = inventory.get(roomType);
 
         if (available <= 0) {
-            throw new InvalidBookingException("No rooms available for type: " + roomType);
+            throw new InvalidBookingExceptionUC9(
+                    "No rooms available for type: " + roomType);
         }
 
         inventory.put(roomType, available - 1);
 
-        System.out.println("Booking confirmed for " + guestName + " | Room Type: " + roomType);
-        System.out.println("Remaining " + roomType + " rooms: " + inventory.get(roomType));
+        System.out.println("\nBooking Confirmed!");
+        System.out.println("Guest: " + guestName);
+        System.out.println("Room Type: " + roomType);
+        System.out.println("Remaining " + roomType
+                + " rooms: " + inventory.get(roomType));
+    }
+
+    public void displayInventory() {
+        System.out.println("\n=== Remaining Room Inventory ===");
+
+        for (Map.Entry<String, Integer> entry : inventory.entrySet()) {
+            System.out.println(
+                    entry.getKey() + ": " + entry.getValue());
+        }
     }
 }
 
@@ -39,20 +65,33 @@ public class UseCase9ErrorHandlingValidation {
 
     public static void main(String[] args) {
 
-        try {
+        System.out.println("=== Book My Stay App v9.1 ===");
 
-            BookingValidator.validateAndBook("Arun", "Standard");
+        BookingValidatorUC9 validator = new BookingValidatorUC9();
 
-            BookingValidator.validateAndBook("Priya", "Deluxe");
+        String[][] bookingRequests = {
+                {"Arun", "Standard"},
+                {"Priya", "Deluxe"},
+                {"Rahul", "Premium"},
+                {"Meena", "Suite"},
+                {"Kiran", "Standard"},
+                {"Divya", "Suite"}
+        };
 
-            BookingValidator.validateAndBook("Rahul", "Premium");
+        for (String[] request : bookingRequests) {
 
-        } catch (InvalidBookingException e) {
+            try {
+                validator.validateAndBook(request[0], request[1]);
 
-            System.out.println("Booking Failed: " + e.getMessage());
-
+            } catch (InvalidBookingExceptionUC9 e) {
+                System.out.println(
+                        "\nBooking Failed: " + e.getMessage());
+            }
         }
 
-        System.out.println("System continues running safely...");
+        validator.displayInventory();
+
+        System.out.println(
+                "\nSystem continues running safely...");
     }
 }
