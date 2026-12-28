@@ -1,125 +1,214 @@
+
 import java.util.*;
 
-// Booking class to store booking details
-class Booking {
-    String bookingId;
-    String roomType;
-    String roomId;
-    boolean isActive;
+class BookingUC10 {
+    private final String bookingId;
+    private final String roomType;
+    private final String roomId;
+    private boolean active;
 
-    Booking(String bookingId, String roomType, String roomId) {
+    public BookingUC10(String bookingId, String roomType, String roomId) {
         this.bookingId = bookingId;
         this.roomType = roomType;
         this.roomId = roomId;
-        this.isActive = true;
+        this.active = true;
+    }
+
+    public String getBookingId() {
+        return bookingId;
+    }
+
+    public String getRoomType() {
+        return roomType;
+    }
+
+    public String getRoomId() {
+        return roomId;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+
+    public void cancel() {
+        active = false;
     }
 }
 
-// Main class
-public class UseCase10BookingCancellation {
+class BookingCancellationServiceUC10 {
 
-    // Inventory: Room Type → Available Count
-    static Map<String, Integer> inventory = new HashMap<>();
+    private final Map<String, Integer> inventory = new LinkedHashMap<>();
 
-    // Room allocation pool: Room Type → Available Room IDs
-    static Map<String, Queue<String>> roomPool = new HashMap<>();
+    private final Map<String, Queue<String>> roomPool =
+            new LinkedHashMap<>();
 
-    // Booking records: Booking ID → Booking Object
-    static Map<String, Booking> bookings = new HashMap<>();
+    private final Map<String, BookingUC10> bookings =
+            new LinkedHashMap<>();
 
-    // Stack for rollback (LIFO)
-    static Stack<String> rollbackStack = new Stack<>();
+    private final Stack<String> rollbackStack = new Stack<>();
 
-    public static void main(String[] args) {
+    public BookingCancellationServiceUC10() {
+        initializeInventory();
+    }
 
-        // Initialize inventory
+    private void initializeInventory() {
+
         inventory.put("Single", 2);
         inventory.put("Double", 2);
 
-        // Initialize room pool
-        roomPool.put("Single", new LinkedList<>(Arrays.asList("S1", "S2")));
-        roomPool.put("Double", new LinkedList<>(Arrays.asList("D1", "D2")));
+        roomPool.put("Single",
+                new LinkedList<>(Arrays.asList("S1", "S2")));
 
-        // Simulate booking
-        bookRoom("B101", "Single");
-        bookRoom("B102", "Double");
-
-        System.out.println("\n--- Before Cancellation ---");
-        displayState();
-
-        // Perform cancellation
-        cancelBooking("B101");
-
-        System.out.println("\n--- After Cancellation ---");
-        displayState();
+        roomPool.put("Double",
+                new LinkedList<>(Arrays.asList("D1", "D2")));
     }
 
-    // Booking method
-    public static void bookRoom(String bookingId, String roomType) {
+    public void bookRoom(String bookingId, String roomType) {
 
-        if (!inventory.containsKey(roomType) || inventory.get(roomType) == 0) {
+        if (bookingId == null || bookingId.isBlank()) {
+            System.out.println("Booking failed: Invalid booking ID.");
+            return;
+        }
+
+        if (roomType == null || roomType.isBlank()) {
+            System.out.println("Booking failed: Invalid room type.");
+            return;
+        }
+
+        if (bookings.containsKey(bookingId)) {
+            System.out.println("Booking failed: Duplicate booking ID.");
+            return;
+        }
+
+        if (!inventory.containsKey(roomType)) {
+            System.out.println("Booking failed: Unknown room type.");
+            return;
+        }
+
+        if (inventory.get(roomType) <= 0
+                || roomPool.get(roomType).isEmpty()) {
             System.out.println("No rooms available for type: " + roomType);
             return;
         }
 
         String roomId = roomPool.get(roomType).poll();
+
         inventory.put(roomType, inventory.get(roomType) - 1);
 
-        Booking booking = new Booking(bookingId, roomType, roomId);
+        BookingUC10 booking =
+                new BookingUC10(bookingId, roomType, roomId);
+
         bookings.put(bookingId, booking);
 
-        System.out.println("Booked: " + bookingId + " -> Room " + roomId);
+        System.out.println("Booking successful: "
+                + bookingId + " -> Room " + roomId);
     }
 
-    // Cancellation method (Core Logic)
-    public static void cancelBooking(String bookingId) {
+    public void cancelBooking(String bookingId) {
 
         System.out.println("\nAttempting cancellation for: " + bookingId);
 
-        // Validation
-        if (!bookings.containsKey(bookingId)) {
-            System.out.println("Cancellation failed: Booking does not exist.");
+        if (bookingId == null || !bookings.containsKey(bookingId)) {
+            System.out.println(
+                    "Cancellation failed: Booking does not exist.");
             return;
         }
 
-        Booking booking = bookings.get(bookingId);
+        BookingUC10 booking = bookings.get(bookingId);
 
-        if (!booking.isActive) {
-            System.out.println("Cancellation failed: Already cancelled.");
+        if (!booking.isActive()) {
+            System.out.println(
+                    "Cancellation failed: Booking already cancelled.");
             return;
         }
 
-        // Step 1: Push room ID to rollback stack
-        rollbackStack.push(booking.roomId);
+        String roomType = booking.getRoomType();
+        String roomId = booking.getRoomId();
 
-        // Step 2: Restore inventory
-        inventory.put(booking.roomType, inventory.get(booking.roomType) + 1);
+        // Restore the room to the available room pool.
+        roomPool.get(roomType).offer(roomId);
 
-        // Step 3: Release room back to pool
-        roomPool.get(booking.roomType).offer(booking.roomId);
+        // Increase available inventory.
+        inventory.put(roomType, inventory.get(roomType) + 1);
 
-        // Step 4: Update booking status
-        booking.isActive = false;
+        // Record the cancellation in the rollback stack.
+        rollbackStack.push(roomId);
 
-        // Step 5: Log cancellation
-        System.out.println("Cancellation successful for booking: " + bookingId);
-        System.out.println("Room released: " + booking.roomId);
+        // Update booking status.
+        booking.cancel();
+
+        System.out.println(
+                "Cancellation successful for booking: " + bookingId);
+
+        System.out.println("Room released: " + roomId);
     }
 
-    // Display system state
-    public static void displayState() {
+    public void displayState() {
 
-        System.out.println("\nInventory:");
-        for (String type : inventory.keySet()) {
-            System.out.println(type + " → " + inventory.get(type));
+        System.out.println("\n=== Current Room Inventory ===");
+
+        for (Map.Entry<String, Integer> entry : inventory.entrySet()) {
+            System.out.println(
+                    entry.getKey() + ": " + entry.getValue());
         }
 
-        System.out.println("\nBookings:");
-        for (Booking b : bookings.values()) {
-            System.out.println(b.bookingId + " | Room: " + b.roomId + " | Active: " + b.isActive);
+        System.out.println("\n=== Available Room Pools ===");
+
+        for (Map.Entry<String, Queue<String>> entry
+                : roomPool.entrySet()) {
+
+            System.out.println(
+                    entry.getKey() + ": " + entry.getValue());
         }
 
-        System.out.println("\nRollback Stack:");
+        System.out.println("\n=== Booking Records ===");
+
+        if (bookings.isEmpty()) {
+            System.out.println("No booking records found.");
+        }
+
+        for (BookingUC10 booking : bookings.values()) {
+            System.out.println(
+                    booking.getBookingId()
+                    + " | Room: " + booking.getRoomId()
+                    + " | Active: " + booking.isActive()
+            );
+        }
+
+        System.out.println("\n=== Rollback Stack ===");
         System.out.println(rollbackStack);
+
+        System.out.println("==============================");
+    }
+}
+
+public class UseCase10BookingCancellation {
+
+    public static void main(String[] args) {
+
+        System.out.println("=== Book My Stay App v10.1 ===");
+
+        BookingCancellationServiceUC10 service =
+                new BookingCancellationServiceUC10();
+
+        // Create bookings.
+        service.bookRoom("B101", "Single");
+        service.bookRoom("B102", "Double");
+        service.bookRoom("B103", "Single");
+
+        System.out.println("\n--- Before Cancellation ---");
+        service.displayState();
+
+        // Cancel a booking.
+        service.cancelBooking("B101");
+
+        // Attempt to cancel the same booking again.
+        service.cancelBooking("B101");
+
+        // Try an invalid booking ID.
+        service.cancelBooking("B999");
+
+        System.out.println("\n--- After Cancellation ---");
+        service.displayState();
     }
 }
