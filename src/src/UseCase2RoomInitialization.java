@@ -1,66 +1,80 @@
 
-abstract class Room {
-    private String type;
-    private int beds;
-    private double price;
+abstract class RoomUC2 {
+    private final String type;
+    private final int beds;
+    private final double price;
 
-    public Room(String type, int beds, double price) {
+    public RoomUC2(String type, int beds, double price) {
         this.type = type;
         this.beds = beds;
         this.price = price;
     }
 
-    public String getType() { return type; }
-    public int getBeds() { return beds; }
-    public double getPrice() { return price; }
+    public String getType() {
+        return type;
+    }
+
+    public int getBeds() {
+        return beds;
+    }
+
+    public double getPrice() {
+        return price;
+    }
 
     public void displayDetails() {
         System.out.println("Room Type: " + type);
         System.out.println("Number of Beds: " + beds);
-        System.out.println("Price per Night: $" + price);
+        System.out.printf("Price per Night: $%.2f%n", price);
     }
 }
 
-// Concrete Room classes
-class SingleRoom extends Room {
-    public SingleRoom() { super("Single Room", 1, 50.0); }
+class SingleRoomUC2 extends RoomUC2 {
+    public SingleRoomUC2() {
+        super("Single Room", 1, 50.0);
+    }
 }
 
-class DoubleRoom extends Room {
-    public DoubleRoom() { super("Double Room", 2, 90.0); }
+class DoubleRoomUC2 extends RoomUC2 {
+    public DoubleRoomUC2() {
+        super("Double Room", 2, 90.0);
+    }
 }
 
-class SuiteRoom extends Room {
-    public SuiteRoom() { super("Suite Room", 3, 150.0); }
+class SuiteRoomUC2 extends RoomUC2 {
+    public SuiteRoomUC2() {
+        super("Suite Room", 3, 150.0);
+    }
 }
 
-// Main application class
 public class UseCase2RoomInitialization {
+
     public static void main(String[] args) {
+
         System.out.println("=== Book My Stay App v2.1 ===");
 
-        // Static availability
         int singleRoomAvailable = 5;
         int doubleRoomAvailable = 3;
         int suiteRoomAvailable = 2;
 
-        // Initialize room objects
-        Room singleRoom = new SingleRoom();
-        Room doubleRoom = new DoubleRoom();
-        Room suiteRoom = new SuiteRoom();
+        RoomUC2[] rooms = {
+            new SingleRoomUC2(),
+            new DoubleRoomUC2(),
+            new SuiteRoomUC2()
+        };
 
-        // Display room details and availability
-        System.out.println("\nAvailable Rooms:\n");
+        int[] availability = {
+            singleRoomAvailable,
+            doubleRoomAvailable,
+            suiteRoomAvailable
+        };
 
-        singleRoom.displayDetails();
-        System.out.println("Availability: " + singleRoomAvailable + "\n");
+        System.out.println("\n=== Available Rooms ===");
 
-        doubleRoom.displayDetails();
-        System.out.println("Availability: " + doubleRoomAvailable + "\n");
-
-        suiteRoom.displayDetails();
-        System.out.println("Availability: " + suiteRoomAvailable + "\n");
-
-        System.out.println("==================================");
+        for (int i = 0; i < rooms.length; i++) {
+            rooms[i].displayDetails();
+            System.out.println("Availability: " + availability[i]);
+            System.out.println("--------------------------");
+        }
     }
 }
