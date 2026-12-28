@@ -1,35 +1,52 @@
+
 import java.util.LinkedList;
 import java.util.Queue;
 
-class Reservation {
-    private String guestName;
-    private String roomType;
+class ReservationUC5 {
+    private final String guestName;
+    private final String roomType;
 
-    public Reservation(String guestName, String roomType) {
+    public ReservationUC5(String guestName, String roomType) {
+        if (guestName == null || guestName.isBlank()) {
+            throw new IllegalArgumentException("Guest name cannot be empty.");
+        }
+
+        if (roomType == null || roomType.isBlank()) {
+            throw new IllegalArgumentException("Room type cannot be empty.");
+        }
+
         this.guestName = guestName;
         this.roomType = roomType;
     }
 
-    public String getGuestName() { return guestName; }
-    public String getRoomType() { return roomType; }
+    public String getGuestName() {
+        return guestName;
+    }
+
+    public String getRoomType() {
+        return roomType;
+    }
 
     public void displayReservation() {
-        System.out.println("Guest: " + guestName + ", Requested Room: " + roomType);
+        System.out.println(
+            "Guest: " + guestName + ", Requested Room: " + roomType
+        );
     }
 }
 
-class BookingRequestQueue {
-    private Queue<Reservation> requestQueue;
+class BookingRequestQueueUC5 {
+    private final Queue<ReservationUC5> requestQueue = new LinkedList<>();
 
-    public BookingRequestQueue() {
-        requestQueue = new LinkedList<>();
-    }
+    public void addRequest(ReservationUC5 reservation) {
+        if (reservation == null) {
+            throw new IllegalArgumentException("Reservation cannot be null.");
+        }
 
-    public void addRequest(Reservation reservation) {
         requestQueue.offer(reservation);
+        System.out.println("Booking request added successfully.");
     }
 
-    public Reservation pollRequest() {
+    public ReservationUC5 pollRequest() {
         return requestQueue.poll();
     }
 
@@ -37,24 +54,37 @@ class BookingRequestQueue {
         return requestQueue.isEmpty();
     }
 
+    public int getQueueSize() {
+        return requestQueue.size();
+    }
+
     public void displayQueue() {
         System.out.println("\n=== Current Booking Requests ===");
-        for (Reservation r : requestQueue) {
-            r.displayReservation();
+
+        if (requestQueue.isEmpty()) {
+            System.out.println("No pending booking requests.");
+        } else {
+            for (ReservationUC5 reservation : requestQueue) {
+                reservation.displayReservation();
+            }
         }
+
+        System.out.println("Pending Requests: " + getQueueSize());
         System.out.println("================================\n");
     }
 }
 
 public class UseCase5BookingRequestQueue {
+
     public static void main(String[] args) {
         System.out.println("=== Book My Stay App v5.1 ===");
 
-        BookingRequestQueue bookingQueue = new BookingRequestQueue();
+        BookingRequestQueueUC5 bookingQueue =
+                new BookingRequestQueueUC5();
 
-        Reservation r1 = new Reservation("Alice", "Single Room");
-        Reservation r2 = new Reservation("Bob", "Suite Room");
-        Reservation r3 = new Reservation("Charlie", "Double Room");
+        ReservationUC5 r1 = new ReservationUC5("Alice", "Single Room");
+        ReservationUC5 r2 = new ReservationUC5("Bob", "Suite Room");
+        ReservationUC5 r3 = new ReservationUC5("Charlie", "Double Room");
 
         bookingQueue.addRequest(r1);
         bookingQueue.addRequest(r2);
@@ -63,8 +93,14 @@ public class UseCase5BookingRequestQueue {
         bookingQueue.displayQueue();
 
         System.out.println("Processing first request...");
-        Reservation processed = bookingQueue.pollRequest();
-        processed.displayReservation();
+
+        ReservationUC5 processed = bookingQueue.pollRequest();
+
+        if (processed != null) {
+            processed.displayReservation();
+        } else {
+            System.out.println("No booking requests to process.");
+        }
 
         bookingQueue.displayQueue();
     }
