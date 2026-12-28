@@ -8,20 +8,19 @@ Book My Stay is a console-based hotel booking system that demonstrates the funda
 
 The project is developed through 10 progressive use cases, with each use case introducing different programming concepts and functionalities.
 
-## Use Cases
+## Project Structure
 
-| Use Case | Description |
-|---|---|
-| UC1 | Hotel Booking Application Introduction |
-| UC2 | Room Initialization |
-| UC3 | Room Inventory Setup |
-| UC4 | Room Search and Availability |
-| UC5 | Booking Request Queue |
-| UC6 | Room Allocation Service |
-| UC7 | Add-on Service Selection |
-| UC8 | Booking History and Reports |
-| UC9 | Error Handling and Validation |
-| UC10 | Booking Cancellation |
+src/
+├── UseCase1HotelBookingApp.java
+├── UseCase2RoomInitialization.java
+├── UseCase3InventorySetup.java
+├── UseCase4RoomSearch.java
+├── UseCase5BookingRequestQueue.java
+├── UseCase6RoomAllocationService.java
+├── UseCase7AddOnServiceSelection.java
+├── UseCase8BookingHistoryReport.java
+├── UseCase9ErrorHandlingValidation.java
+└── UseCase10BookingCancellation.java
 
 ## Technologies Used
 
